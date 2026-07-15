@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relay — Real-Time Voice Assistant</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<!-- AOS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="relay-nav">
+  <div class="container relay-nav__inner">
+    <a class="relay-brand" href="#top">
+      <span class="relay-brand__mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      Relay
+    </a>
+    <div class="relay-nav__right">
+      <span id="engineBadge" class="relay-pill relay-pill--offline">
+        <i class="fa-solid fa-tower-broadcast"></i> Offline engine
+      </span>
+      <button id="settingsBtn" class="relay-icon-btn" aria-label="Open settings" aria-haspopup="dialog">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO / LIVE CONSOLE ============ -->
+<header id="top" class="relay-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5" data-aos="fade-right">
+        <p class="relay-eyebrow">Audio-in · Audio-out · &lt;2s target</p>
+        <h1 class="relay-h1">A voice assistant that never leaves you hanging.</h1>
+        <p class="relay-lede">
+          Speak, and Relay listens, thinks out loud when it needs to, and answers back —
+          in one continuous conversation instead of a spinner. Built to run fully
+          on-device first, and fall back to a hosted model only when you ask it to.
+        </p>
+        <ul class="relay-checklist">
+          <li><i class="fa-solid fa-check"></i> Streams a reply the instant it's ready</li>
+          <li><i class="fa-solid fa-check"></i> Fills natural silence instead of freezing</li>
+          <li><i class="fa-solid fa-check"></i> Degrades gracefully — never a dead end</li>
+        </ul>
+      </div>
+
+      <div class="col-lg-7" data-aos="fade-left" data-aos-delay="100">
+        <div class="relay-console">
+
+          <div class="relay-console__top">
+            <div class="relay-console__status">
+              <span id="statusDot" class="relay-status-dot"></span>
+              <span id="statusLabel">Idle — tap to talk</span>
+            </div>
+            <div class="relay-console__telemetry">
+              <span class="relay-telemetry-label">latency</span>
+              <span id="latencyReadout" class="relay-telemetry-value">— ms</span>
+            </div>
+          </div>
+
+          <div class="relay-console__body">
+            <div class="relay-orb-wrap">
+              <button id="micBtn" class="relay-orb" aria-label="Start talking" aria-pressed="false">
+                <canvas id="orbCanvas" width="220" height="220"></canvas>
+                <i id="micIcon" class="fa-solid fa-microphone relay-orb__icon"></i>
+              </button>
+              <p id="orbHint" class="relay-orb-hint">Tap the orb, then just talk</p>
+            </div>
+
+            <div class="relay-transcript" id="transcript" aria-live="polite">
+              <div class="relay-transcript__empty" id="transcriptEmpty">
+                <i class="fa-solid fa-waveform-lines"></i>
+                <p>Your conversation will appear here — live, as it happens.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="relay-console__bottom">
+            <span id="liveCaption" class="relay-caption"></span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PIPELINE ============ -->
+<section class="relay-section" id="pipeline">
+  <div class="container">
+    <div class="relay-section__head" data-aos="fade-up">
+      <p class="relay-eyebrow">How a reply gets made</p>
+      <h2 class="relay-h2">Four stages, one uninterrupted breath</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="0">
+        <div class="relay-card">
+          <span class="relay-card__num">01</span>
+          <i class="fa-solid fa-microphone-lines relay-card__icon"></i>
+          <h3>Listen</h3>
+          <p>Voice activity detection finds where you start and stop talking, so Relay reacts the moment you're done — not after a fixed pause.</p>
+        </div>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="80">
+        <div class="relay-card">
+          <span class="relay-card__num">02</span>
+          <i class="fa-solid fa-closed-captioning relay-card__icon"></i>
+          <h3>Understand</h3>
+          <p>Speech is transcribed as you speak, with partial results shown live, so there's no silent gap between your last word and the next step.</p>
+        </div>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="160">
+        <div class="relay-card">
+          <span class="relay-card__num">03</span>
+          <i class="fa-solid fa-brain relay-card__icon"></i>
+          <h3>Think</h3>
+          <p>An on-device engine answers instantly for common ground; a hosted model can be enabled for open-ended questions when you want more depth.</p>
+        </div>
+      </div>
+      <div class="col-md-3" data-aos="fade-up" data-aos-delay="240">
+        <div class="relay-card">
+          <span class="relay-card__num">04</span>
+          <i class="fa-solid fa-volume-high relay-card__icon"></i>
+          <h3>Speak</h3>
+          <p>The answer is voiced back the moment the first sentence is ready — it doesn't wait for the whole response to finish generating.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FALLBACK ============ -->
+<section class="relay-section relay-section--alt" id="fallback">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5" data-aos="fade-right">
+        <p class="relay-eyebrow">When the answer isn't instant</p>
+        <h2 class="relay-h2">A held silence is the only real failure.</h2>
+        <p class="relay-lede">
+          If a reply is going to take a moment — a slow network, a heavier question —
+          Relay says so in-character, the way a person would while they think.
+          Nothing generic, nothing that sounds like an error, and never a dead stop.
+        </p>
+        <div class="relay-rule-list">
+          <div class="relay-rule"><i class="fa-solid fa-stopwatch"></i><div><strong>~600ms</strong><span>first check-in if no answer yet</span></div></div>
+          <div class="relay-rule"><i class="fa-solid fa-hourglass-half"></i><div><strong>~2.2s</strong><span>second, more specific check-in</span></div></div>
+          <div class="relay-rule"><i class="fa-solid fa-route"></i><div><strong>hard cap</strong><span>on-device answer takes over, in-voice</span></div></div>
+        </div>
+      </div>
+      <div class="col-lg-7" data-aos="fade-left" data-aos-delay="100">
+        <div class="relay-mock">
+          <div class="relay-mock__bubble relay-mock__bubble--user">"What's the return policy on the blue jacket?"</div>
+          <div class="relay-mock__bubble relay-mock__bubble--filler">
+            <i class="fa-solid fa-ellipsis relay-mock__pulse"></i>
+            "Good question — let me pull that up."
+          </div>
+          <div class="relay-mock__bubble relay-mock__bubble--filler">
+            "Still with you, just double-checking the details..."
+          </div>
+          <div class="relay-mock__bubble relay-mock__bubble--assistant">"Here you go — 30 days, unworn, tags on. Want me to start a return?"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section class="relay-section" id="architecture">
+  <div class="container">
+    <div class="relay-section__head" data-aos="fade-up">
+      <p class="relay-eyebrow">Under the hood</p>
+      <h2 class="relay-h2">Offline-first, online when it earns it</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6" data-aos="fade-up">
+        <div class="relay-panel">
+          <h3><i class="fa-solid fa-house-signal"></i> Offline engine (default)</h3>
+          <ul>
+            <li>Browser-native speech recognition &amp; synthesis — no audio ever leaves the device for playback</li>
+            <li>Rule-based local reasoning for greetings, facts about the assistant, time, and common requests</li>
+            <li>Zero network round-trip, so replies typically land well under a second</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="relay-panel relay-panel--accent">
+          <h3><i class="fa-solid fa-cloud"></i> Online engine (opt-in)</h3>
+          <ul>
+            <li>Same voice pipeline, swapped reasoning step — sends only the transcribed text to a model endpoint you configure</li>
+            <li>Used for open-ended questions the local engine can't cover well</li>
+            <li>Falls back to the offline engine automatically if the request stalls or fails</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="relay-footer">
+  <div class="container relay-footer__inner">
+    <span>Relay — built as an AI Engineering internship exercise.</span>
+    <span class="relay-footer__meta">Runs entirely in your browser · no audio is stored</span>
+  </div>
+</footer>
+
+<!-- ============ SETTINGS DRAWER ============ -->
+<div id="settingsOverlay" class="relay-overlay" hidden></div>
+<aside id="settingsDrawer" class="relay-drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="relay-drawer__head">
+    <h3 id="settingsTitle"><i class="fa-solid fa-sliders"></i> Settings</h3>
+    <button id="settingsClose" class="relay-icon-btn" aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <div class="relay-drawer__body">
+    <div class="relay-field">
+      <label class="relay-field__label">Reasoning engine</label>
+      <div class="relay-toggle-row">
+        <button class="relay-toggle relay-toggle--active" data-engine="offline"><i class="fa-solid fa-house-signal"></i> Offline</button>
+        <button class="relay-toggle" data-engine="online"><i class="fa-solid fa-cloud"></i> Online</button>
+      </div>
+      <p class="relay-field__hint">Online mode sends your transcribed text to the endpoint below.</p>
+    </div>
+
+    <div id="onlineFields" class="relay-field-group" hidden>
+      <div class="relay-field">
+        <label class="relay-field__label" for="apiEndpoint">API endpoint</label>
+        <input id="apiEndpoint" type="text" class="relay-input" placeholder="https://api.example.com/v1/chat/completions">
+      </div>
+      <div class="relay-field">
+        <label class="relay-field__label" for="apiKey">API key</label>
+        <input id="apiKey" type="password" class="relay-input" placeholder="Kept in memory only — cleared on reload">
+      </div>
+      <p class="relay-field__hint relay-field__hint--warn">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        For a real deployment, proxy this call through your own backend so the key is never exposed in browser code.
+      </p>
+    </div>
+
+    <div class="relay-field">
+      <label class="relay-field__label" for="voiceSelect">Voice</label>
+      <select id="voiceSelect" class="relay-input"></select>
+    </div>
+
+    <div class="relay-field">
+      <label class="relay-field__label">Speaking rate — <span id="rateValue">1.0x</span></label>
+      <input id="rateSlider" type="range" min="0.7" max="1.4" step="0.05" value="1" class="relay-slider">
+    </div>
+
+    <div class="relay-field">
+      <button id="clearChat" class="relay-btn relay-btn--ghost w-100"><i class="fa-solid fa-trash"></i> Clear conversation</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ UNSUPPORTED BANNER ============ -->
+<div id="unsupportedBanner" class="relay-banner" hidden>
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span>This browser doesn't expose the Web Speech API. Try the latest Chrome or Edge on desktop for the full voice experience.</span>
+  <button id="unsupportedClose" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
